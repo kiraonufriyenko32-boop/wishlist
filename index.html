@@ -1,0 +1,1866 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PRIVATE EQUESTRIAN COLLECTION — Мой Виш-Лист</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2/dist/umd/supabase.js"></script>
+  <style>
+    :root {
+      --sidebar-bg: #26170F;
+      --sidebar-dark: #1B100A;
+      --leather-cognac: #8B5326;
+      --leather-btn: #4A2D18;
+      --racing-green: #2C4A3B;
+      --racing-green-hover: #375B49;
+      --wood-frame: #4E311D;
+      --wood-frame-dark: #2C1A0E;
+      --linen-base: #CBB799;
+      --linen-dark: #B59E7D;
+      --paper-cream: #F8F3EA;
+      --paper-aged: #F1E8D8;
+      --brass: #C6A15B;
+      --brass-light: #E2C589;
+      --brass-dark: #8E6E32;
+      --ink-dark: #241710;
+      --ink-muted: #6C5646;
+      --danger: #8E352E;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background-color: var(--sidebar-dark);
+      color: var(--paper-cream);
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      min-height: 100vh;
+      display: flex;
+      overflow-x: hidden;
+    }
+
+    /* Текстура кожи на боковой панели */
+    .sidebar {
+      width: 300px;
+      min-width: 300px;
+      background:
+        radial-gradient(circle at 50% 0%, #382216 0%, var(--sidebar-bg) 55%, var(--sidebar-dark) 100%);
+      border-right: 3px solid var(--wood-frame-dark);
+      box-shadow: 6px 0 24px rgba(0, 0, 0, 0.55);
+      padding: 28px 22px;
+      display: flex;
+      flex-direction: column;
+      position: relative;
+      z-index: 10;
+    }
+
+    .sidebar::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      opacity: 0.04;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+    }
+
+    /* Герб с подковой */
+    .crest-wrap {
+      text-align: center;
+      margin-bottom: 22px;
+    }
+
+    .crest {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 66px;
+      height: 66px;
+      border-radius: 50%;
+      border: 2px solid var(--brass);
+      background: radial-gradient(circle, rgba(198,161,91,0.18) 0%, rgba(27,16,10,0.8) 100%);
+      box-shadow: 0 6px 18px rgba(0,0,0,0.5), inset 0 0 10px rgba(198,161,91,0.25);
+      margin-bottom: 12px;
+    }
+
+    .crest svg {
+      width: 34px;
+      height: 34px;
+      stroke: var(--brass-light);
+      fill: none;
+    }
+
+    .club-label {
+      font-size: 9.5px;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--brass);
+      font-weight: 600;
+      margin-bottom: 4px;
+    }
+
+    .brand-title {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 1.85rem;
+      font-weight: 700;
+      letter-spacing: 0.03em;
+      color: var(--paper-cream);
+      line-height: 1.05;
+      text-transform: uppercase;
+    }
+
+    .brand-subtitle {
+      font-family: 'Cormorant Garamond', serif;
+      font-style: italic;
+      font-size: 0.98rem;
+      color: var(--brass-light);
+      margin-top: 6px;
+      opacity: 0.85;
+      line-height: 1.25;
+    }
+
+    /* Основные кнопки действий в сайдбаре */
+    .sidebar-actions {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-bottom: 24px;
+    }
+
+    .side-btn {
+      width: 100%;
+      padding: 11px 14px;
+      border-radius: 7px;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: 0.84rem;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      text-align: left;
+      box-shadow: 0 3px 10px rgba(0,0,0,0.35);
+    }
+
+    .side-btn-green {
+      background: linear-gradient(180deg, #355847 0%, var(--racing-green) 100%);
+      color: var(--paper-cream);
+      border: 1px solid var(--brass);
+    }
+
+    .side-btn-green:hover {
+      background: var(--racing-green-hover);
+      transform: translateY(-1px);
+    }
+
+    .side-btn-leather {
+      background: linear-gradient(180deg, #5A371E 0%, #3E2412 100%);
+      color: var(--brass-light);
+      border: 1px solid rgba(198, 161, 91, 0.45);
+    }
+
+    .side-btn-leather:hover {
+      border-color: var(--brass);
+      background: #674024;
+      transform: translateY(-1px);
+    }
+
+    /* Раздел ДОЩЕЧКИ в сайдбаре */
+    .boards-section-title {
+      text-align: center;
+      font-size: 0.72rem;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      color: var(--brass);
+      font-weight: 600;
+      margin-bottom: 12px;
+      padding-top: 14px;
+      border-top: 1px solid rgba(198, 161, 91, 0.2);
+    }
+
+    .boards-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .board-item {
+      width: 100%;
+      padding: 10px 14px;
+      border-radius: 7px;
+      background: rgba(27, 16, 10, 0.65);
+      border: 1px solid rgba(198, 161, 91, 0.25);
+      color: var(--paper-cream);
+      font-size: 0.84rem;
+      font-weight: 500;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .board-item:hover {
+      border-color: var(--brass);
+      background: rgba(74, 45, 24, 0.6);
+    }
+
+    .board-item.active {
+      background: linear-gradient(180deg, #6B4223 0%, #4A2C16 100%);
+      border: 1.5px solid var(--brass-light);
+      color: #FFFDF9;
+      font-weight: 600;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.4);
+    }
+
+    .board-item-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      overflow: hidden;
+    }
+
+    .board-del-btn {
+      opacity: 0.55;
+      font-size: 15px;
+      padding: 0 4px;
+      border-radius: 4px;
+    }
+
+    .board-del-btn:hover {
+      opacity: 1;
+      color: #FF9E96;
+      background: rgba(0,0,0,0.3);
+    }
+
+    .btn-add-board {
+      width: 100%;
+      padding: 10px 14px;
+      border-radius: 7px;
+      background: rgba(198, 161, 91, 0.08);
+      border: 1px dashed rgba(198, 161, 91, 0.45);
+      color: var(--brass-light);
+      font-size: 0.82rem;
+      font-weight: 500;
+      cursor: pointer;
+      text-align: left;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      transition: all 0.2s;
+    }
+
+    .btn-add-board:hover {
+      background: rgba(198, 161, 91, 0.18);
+      border-style: solid;
+    }
+
+    /* Нижний декоративный орнамент сайдбара и бэкап */
+    .sidebar-bottom {
+      margin-top: auto;
+      padding-top: 20px;
+      text-align: center;
+    }
+
+    .backup-mini {
+      display: flex;
+      gap: 6px;
+      justify-content: center;
+      margin-bottom: 14px;
+    }
+
+    .backup-mini button, .backup-mini label {
+      background: rgba(255,255,255,0.05);
+      border: 1px solid rgba(198,161,91,0.28);
+      color: var(--brass-light);
+      font-size: 0.72rem;
+      padding: 5px 9px;
+      border-radius: 5px;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+
+    .backup-mini button:hover, .backup-mini label:hover {
+      background: rgba(198,161,91,0.18);
+    }
+
+    .ornament-line {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      color: var(--brass);
+      opacity: 0.7;
+    }
+
+    .ornament-line::before, .ornament-line::after {
+      content: "";
+      height: 1px;
+      flex: 1;
+      background: linear-gradient(90deg, transparent, var(--brass), transparent);
+    }
+
+    /* ПРАВАЯ ЧАСТЬ: ДЕРЕВЯННАЯ РАМА С ЛАТУННЫМИ УГОЛКАМИ И ЛЬНЯНОЙ ДОСКОЙ */
+    .board-stage {
+      flex: 1;
+      padding: 18px;
+      background: #1A0F09;
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+
+    .wooden-frame {
+      flex: 1;
+      position: relative;
+      border-radius: 16px;
+      padding: 16px;
+      background: linear-gradient(145deg, #5C3A22 0%, #3A2213 50%, #2A180D 100%);
+      box-shadow:
+        inset 0 2px 4px rgba(255,255,255,0.12),
+        0 18px 40px rgba(0,0,0,0.65);
+      border: 2px solid #6D462A;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Латунные декоративные уголки с заклепками */
+    .corner-plate {
+      position: absolute;
+      width: 44px;
+      height: 44px;
+      z-index: 6;
+      pointer-events: none;
+    }
+    .corner-tl { top: 6px; left: 6px; border-top: 5px solid var(--brass); border-left: 5px solid var(--brass); border-top-left-radius: 10px; }
+    .corner-tr { top: 6px; right: 6px; border-top: 5px solid var(--brass); border-right: 5px solid var(--brass); border-top-right-radius: 10px; }
+    .corner-bl { bottom: 6px; left: 6px; border-bottom: 5px solid var(--brass); border-left: 5px solid var(--brass); border-bottom-left-radius: 10px; }
+    .corner-br { bottom: 6px; right: 6px; border-bottom: 5px solid var(--brass); border-right: 5px solid var(--brass); border-bottom-right-radius: 10px; }
+
+    .corner-plate::after {
+      content: "";
+      position: absolute;
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 30% 30%, #FFF2CC, var(--brass-dark));
+      box-shadow: 0 1px 2px rgba(0,0,0,0.7);
+    }
+    .corner-tl::after { top: 4px; left: 4px; }
+    .corner-tr::after { top: 4px; right: 4px; }
+    .corner-bl::after { bottom: 4px; left: 4px; }
+    .corner-br::after { bottom: 4px; right: 4px; }
+
+    /* Шершавая льняная/пробковая доска внутри рамы */
+    .cork-canvas {
+      flex: 1;
+      border-radius: 10px;
+      padding: 28px 32px 48px;
+      position: relative;
+      background-color: var(--linen-base);
+      /* Реалистичная шершавая текстура ткани/льна/пробки */
+      background-image:
+        repeating-linear-gradient(0deg, rgba(84, 62, 38, 0.06) 0px, rgba(84, 62, 38, 0.06) 1px, transparent 1px, transparent 3px),
+        repeating-linear-gradient(90deg, rgba(84, 62, 38, 0.06) 0px, rgba(84, 62, 38, 0.06) 1px, transparent 1px, transparent 3px),
+        radial-gradient(circle at 50% 35%, rgba(255, 248, 235, 0.35) 0%, rgba(145, 118, 84, 0.35) 100%);
+      box-shadow:
+        inset 0 6px 18px rgba(30, 18, 10, 0.55),
+        inset 0 0 0 1.5px rgba(142, 110, 50, 0.45);
+    }
+
+    /* Табличка с названием текущей коллекции сверху по центру */
+    .header-plaque-wrap {
+      display: flex;
+      justify-content: center;
+      margin-bottom: 34px;
+    }
+
+    .header-plaque {
+      position: relative;
+      background: linear-gradient(180deg, #FBF6ED 0%, #EFE4D2 100%);
+      border: 1.5px solid var(--brass);
+      border-radius: 8px;
+      padding: 12px 44px;
+      text-align: center;
+      box-shadow: 0 8px 20px rgba(42, 26, 14, 0.28);
+    }
+
+    /* 4 золотые кнопки-гвоздики по углам таблички */
+    .rivet {
+      position: absolute;
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 30% 30%, #FFF3D1, var(--brass-dark));
+      box-shadow: 0 1px 2px rgba(0,0,0,0.45);
+    }
+    .r-tl { top: 7px; left: 8px; }
+    .r-tr { top: 7px; right: 8px; }
+    .r-bl { bottom: 7px; left: 8px; }
+    .r-br { bottom: 7px; right: 8px; }
+
+    .plaque-caption {
+      font-size: 0.74rem;
+      color: var(--ink-muted);
+      font-weight: 500;
+      margin-bottom: 2px;
+    }
+
+    .plaque-title {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 1.75rem;
+      font-weight: 700;
+      color: var(--ink-dark);
+      line-height: 1.15;
+    }
+
+    /* Баннер гостя */
+    .guest-banner {
+      display: none;
+      background: var(--sidebar-bg);
+      color: var(--paper-cream);
+      border: 1.5px solid var(--brass);
+      border-radius: 8px;
+      padding: 10px 18px;
+      margin: 0 auto 24px;
+      max-width: 720px;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      box-shadow: 0 6px 16px rgba(0,0,0,0.3);
+    }
+    .guest-banner.active { display: flex; }
+
+    /* Сетка мудборда (Pinterest Masonry эффект) */
+    .moodboard-grid {
+      columns: 5 230px;
+      column-gap: 26px;
+      padding-top: 10px;
+    }
+
+    /* Карточка-листок на доске, приколотая булавкой */
+    .pin-card {
+      break-inside: avoid;
+      display: inline-block;
+      width: 100%;
+      vertical-align: top;
+      margin-bottom: 28px;
+      position: relative;
+      background: linear-gradient(180deg, var(--paper-cream) 0%, var(--paper-aged) 100%);
+      color: var(--ink-dark);
+      border-radius: 4px;
+      padding: 18px 18px 16px;
+      box-shadow:
+        0 10px 22px rgba(38, 24, 12, 0.28),
+        0 2px 5px rgba(38, 24, 12, 0.18);
+      border: 1px solid rgba(168, 138, 102, 0.45);
+      transition: transform 0.25s ease, box-shadow 0.25s ease;
+    }
+
+    /* Легкий живой наклон карточек как на настоящем мудборде */
+    .pin-card:nth-child(3n+1) { transform: rotate(-0.6deg); }
+    .pin-card:nth-child(3n+2) { transform: rotate(0.7deg); }
+    .pin-card:nth-child(3n)   { transform: rotate(-0.3deg); }
+
+    .pin-card:hover {
+      transform: rotate(0deg) translateY(-4px) scale(1.01);
+      box-shadow: 0 16px 32px rgba(38, 24, 12, 0.36);
+      z-index: 4;
+    }
+
+    /* Латунная кнопка-гвоздик сверху каждой карточки */
+    .pushpin {
+      position: absolute;
+      top: -9px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 30%, #FFF4D4 0%, var(--brass) 55%, #6E501D 100%);
+      box-shadow:
+        0 4px 6px rgba(0, 0, 0, 0.45),
+        inset 0 1px 2px rgba(255, 255, 255, 0.8);
+      z-index: 6;
+    }
+
+    /* Зеленая угловая лента «Забронировано» как на фото */
+    .corner-ribbon {
+      position: absolute;
+      top: 14px;
+      right: -28px;
+      background: var(--racing-green);
+      color: var(--paper-cream);
+      border-top: 1px solid var(--brass);
+      border-bottom: 1px solid var(--brass);
+      font-size: 0.72rem;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      padding: 3px 32px;
+      transform: rotate(38deg);
+      box-shadow: 0 3px 8px rgba(0,0,0,0.3);
+      z-index: 5;
+      pointer-events: none;
+    }
+
+    /* Фото в карточке (полароид / вклейка) */
+    .pin-media {
+      position: relative;
+      width: 100%;
+      background: #FFFDF9;
+      padding: 8px;
+      border-radius: 3px;
+      box-shadow: 0 3px 10px rgba(0,0,0,0.12);
+      border: 1px solid rgba(180, 155, 125, 0.4);
+      margin-bottom: 14px;
+    }
+
+    .pin-media img {
+      width: 100%;
+      max-height: 240px;
+      object-fit: cover;
+      display: block;
+      border-radius: 2px;
+    }
+
+    .btn-change-photo {
+      position: absolute;
+      top: 14px;
+      left: 14px;
+      background: rgba(251, 246, 237, 0.92);
+      color: var(--ink-dark);
+      border: 1px solid rgba(140, 83, 39, 0.35);
+      border-radius: 5px;
+      padding: 4px 9px;
+      font-size: 0.72rem;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      cursor: pointer;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.15);
+      opacity: 0;
+      transition: opacity 0.2s;
+    }
+
+    .pin-card:hover .btn-change-photo {
+      opacity: 1;
+    }
+
+    /* Компактная конная плашка-заглушка, если фото нет (как у попоны и вальтрапа на фото) */
+    .no-photo-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--leather-cognac);
+      font-weight: 600;
+      margin-bottom: 6px;
+    }
+
+    .pin-title {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 1.45rem;
+      font-weight: 700;
+      line-height: 1.18;
+      color: var(--ink-dark);
+      margin-bottom: 6px;
+    }
+
+    .pin-title a {
+      color: inherit;
+      text-decoration: none;
+      border-bottom: 1.5px solid transparent;
+      transition: 0.2s;
+    }
+
+    .pin-title a:hover {
+      color: var(--leather-cognac);
+      border-bottom-color: var(--brass);
+    }
+
+    .pin-price {
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: var(--ink-dark);
+      margin-bottom: 4px;
+    }
+
+    .pin-note {
+      font-size: 0.82rem;
+      color: var(--ink-muted);
+      margin-bottom: 10px;
+      line-height: 1.4;
+    }
+
+    /* Латунные подковки приоритета */
+    .horseshoe-row {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      margin-bottom: 14px;
+    }
+
+    .horseshoe-icon {
+      width: 18px;
+      height: 18px;
+      stroke: var(--brass-dark);
+      fill: none;
+    }
+
+    /* Кнопки на карточке: Купить, Изменить, Статус */
+    .pin-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      padding-top: 8px;
+      border-top: 1px dashed rgba(140, 83, 39, 0.28);
+    }
+
+    .btn-buy-brass {
+      background: linear-gradient(180deg, #D9B773 0%, #B89047 100%);
+      color: var(--ink-dark);
+      text-decoration: none;
+      font-size: 0.8rem;
+      font-weight: 700;
+      padding: 6px 14px;
+      border-radius: 5px;
+      border: 1px solid #8E6A28;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.18);
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      transition: 0.2s;
+    }
+
+    .btn-buy-brass:hover {
+      filter: brightness(1.06);
+      transform: translateY(-1px);
+    }
+
+    .btn-paper-pill {
+      background: #FFFDF9;
+      color: var(--ink-dark);
+      border: 1px solid rgba(140, 83, 39, 0.35);
+      border-radius: 5px;
+      padding: 5px 10px;
+      font-size: 0.76rem;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      cursor: pointer;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.08);
+      transition: 0.2s;
+    }
+
+    .btn-paper-pill:hover {
+      background: #F3E9D8;
+      border-color: var(--leather-cognac);
+    }
+
+    .btn-guest-take {
+      background: var(--racing-green);
+      color: var(--paper-cream);
+      border: 1px solid var(--brass);
+      border-radius: 5px;
+      padding: 6px 12px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .btn-del-tiny {
+      background: transparent;
+      border: none;
+      color: var(--danger);
+      opacity: 0.65;
+      cursor: pointer;
+      padding: 4px;
+      display: inline-flex;
+      align-items: center;
+    }
+
+    .btn-del-tiny:hover { opacity: 1; }
+
+    /* Пустая доска */
+    .empty-board {
+      column-span: all;
+      text-align: center;
+      padding: 60px 20px;
+      background: rgba(251, 246, 237, 0.65);
+      border: 1.5px dashed var(--brass-dark);
+      border-radius: 12px;
+      max-width: 480px;
+      margin: 20px auto;
+    }
+
+    .empty-board p {
+      font-family: 'Cormorant Garamond', serif;
+      font-style: italic;
+      font-size: 1.4rem;
+      color: var(--ink-dark);
+      margin-bottom: 14px;
+    }
+
+    /* Модальное окно */
+    .modal-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(14, 8, 5, 0.78);
+      backdrop-filter: blur(4px);
+      z-index: 1000;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+    }
+    .modal-backdrop.open { display: flex; }
+
+    .modal {
+      background: var(--paper-cream);
+      color: var(--ink-dark);
+      width: 100%;
+      max-width: 480px;
+      border-radius: 12px;
+      padding: 26px;
+      border: 2px solid var(--brass);
+      box-shadow: 0 24px 60px rgba(0,0,0,0.65);
+      max-height: 92vh;
+      overflow-y: auto;
+    }
+
+    .modal h2 {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 1.8rem;
+      margin-bottom: 16px;
+    }
+
+    .form-group { margin-bottom: 14px; }
+    .form-group label {
+      display: block;
+      font-size: 0.78rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--ink-muted);
+      margin-bottom: 5px;
+    }
+
+    .form-control {
+      width: 100%;
+      padding: 9px 12px;
+      border-radius: 7px;
+      border: 1px solid rgba(140, 83, 39, 0.35);
+      background: #FFFDF9;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: 0.9rem;
+      color: var(--ink-dark);
+    }
+
+    .url-row { display: flex; gap: 8px; }
+
+    .paste-zone {
+      border: 1.5px dashed rgba(140, 83, 39, 0.45);
+      border-radius: 7px;
+      padding: 10px;
+      text-align: center;
+      font-size: 0.8rem;
+      color: var(--ink-muted);
+      background: rgba(140, 83, 39, 0.05);
+    }
+    .paste-zone img { max-height: 100px; border-radius: 5px; margin-top: 6px; }
+
+    .prio-row { display: flex; gap: 8px; }
+    .prio-btn {
+      flex: 1;
+      padding: 8px;
+      border-radius: 7px;
+      border: 1px solid rgba(140, 83, 39, 0.3);
+      background: #FFFDF9;
+      cursor: pointer;
+      font-size: 0.78rem;
+      font-weight: 600;
+    }
+    .prio-btn.selected {
+      background: var(--leather-cognac);
+      color: #fff;
+      border-color: var(--leather-cognac);
+    }
+
+    .modal-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 10px;
+      margin-top: 20px;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 22px;
+      right: 22px;
+      background: var(--sidebar-bg);
+      color: var(--paper-cream);
+      border: 1.5px solid var(--brass);
+      padding: 11px 18px;
+      border-radius: 8px;
+      font-size: 0.86rem;
+      box-shadow: 0 10px 28px rgba(0,0,0,0.5);
+      transform: translateY(100px);
+      opacity: 0;
+      transition: 0.3s ease;
+      z-index: 2000;
+    }
+    .toast.show { transform: translateY(0); opacity: 1; }
+
+    /* Адаптация под телефон */
+    @media (max-width: 820px) {
+      body { flex-direction: column; }
+      .sidebar {
+        width: 100%;
+        min-width: 100%;
+        border-right: none;
+        border-bottom: 3px solid var(--wood-frame-dark);
+        padding: 20px 16px;
+      }
+      .boards-list {
+        flex-direction: row;
+        flex-wrap: wrap;
+      }
+      .board-item { width: auto; flex: 1 1 auto; }
+      .board-stage { padding: 10px; }
+      .wooden-frame { padding: 10px; }
+      .cork-canvas { padding: 20px 14px 36px; }
+    }
+    /* Подтверждение удаления и вход хозяйки */
+    .btn-danger {
+      background: linear-gradient(180deg, #A2443B 0%, var(--danger) 100%);
+      color: var(--paper-cream);
+      border: 1px solid var(--brass);
+      border-radius: 7px;
+      padding: 9px 18px;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: 0.84rem;
+      font-weight: 600;
+      cursor: pointer;
+      box-shadow: 0 3px 10px rgba(0,0,0,0.25);
+      transition: all 0.2s ease;
+    }
+
+    .btn-danger:hover {
+      filter: brightness(1.08);
+      transform: translateY(-1px);
+    }
+
+    .confirm-ok-green {
+      width: auto;
+      padding: 9px 18px;
+    }
+
+    .btn-del-text {
+      margin-right: auto;
+      background: transparent;
+      border: none;
+      color: var(--danger);
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 6px 4px;
+    }
+
+    .btn-del-text:hover { text-decoration: underline; }
+
+    .modal-actions { flex-wrap: wrap; }
+
+    .confirm-text {
+      font-size: 0.92rem;
+      color: var(--ink-muted);
+      line-height: 1.5;
+    }
+
+    .form-group .gallery-pick {
+      display: flex;
+      font-weight: 600;
+      cursor: pointer;
+      width: 100%;
+      justify-content: center;
+      padding: 9px 12px;
+      margin-bottom: 8px;
+      text-transform: none;
+      letter-spacing: 0;
+      font-size: 0.84rem;
+      color: var(--ink-dark);
+    }
+
+    /* На телефоне нет наведения — кнопка «Заменить фото» видна всегда */
+    @media (hover: none) {
+      .btn-change-photo { opacity: 1; }
+    }
+
+    .btn-guest-take:disabled,
+    button:disabled {
+      opacity: 0.72;
+      cursor: default;
+    }
+
+  </style>
+</head>
+<body>
+
+  <!-- ЛЕВАЯ КОЖАНАЯ ПАНЕЛЬ -->
+  <aside class="sidebar">
+    <div class="crest-wrap">
+      <div class="crest" title="На удачу">
+        <svg viewBox="0 0 24 24" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M7 4v7a5 5 0 0 0 10 0V4" />
+          <path d="M5 4h4" />
+          <path d="M15 4h4" />
+          <circle cx="7.5" cy="9" r="0.6" fill="currentColor" />
+          <circle cx="8.5" cy="13" r="0.6" fill="currentColor" />
+          <circle cx="16.5" cy="9" r="0.6" fill="currentColor" />
+          <circle cx="15.5" cy="13" r="0.6" fill="currentColor" />
+        </svg>
+      </div>
+      <div class="club-label">Private Equestrian Collection</div>
+      <h1 class="brand-title">Мой Виш-Лист</h1>
+      <p class="brand-subtitle">Список того, от чего по-настоящему загораются глаза</p>
+    </div>
+
+    <div class="sidebar-actions" id="ownerActions">
+      <button class="side-btn side-btn-green" onclick="openModal()">
+        <i data-lucide="plus" style="width:16px;height:16px;"></i>
+        Записать хотелку
+      </button>
+      <button class="side-btn side-btn-leather" onclick="shareBoard()">
+        <i data-lucide="share-2" style="width:16px;height:16px;"></i>
+        Поделиться ссылкой
+      </button>
+      <button class="side-btn side-btn-leather" onclick="copyTextList()">
+        <i data-lucide="copy" style="width:16px;height:16px;"></i>
+        Скопировать списком
+      </button>
+    </div>
+
+    <div class="boards-section-title">Дощечки</div>
+    <div class="boards-list" id="boardsList"></div>
+
+    <button class="btn-add-board" id="addBoardBtn" onclick="createNewBoard()">
+      <i data-lucide="plus" style="width:15px;height:15px;"></i>
+      Добавить коллекцию
+    </button>
+
+    <div class="sidebar-bottom">
+      <div class="backup-mini" id="backupBox">
+        <button class="owner-only" onclick="exportBackup()" title="Скачать копию">💾 Сохранить</button>
+        <label class="owner-only" title="Загрузить копию">
+          📂 Загрузить
+          <input type="file" accept=".json" onchange="importBackup(event)" style="display:none;" />
+        </label>
+        <button class="owner-only" onclick="signOut()" title="Выйти из аккаунта">🚪 Выйти</button>
+        <button class="visitor-only" onclick="openLogin()" title="Вход для хозяйки виш-листа">🔑 Войти</button>
+      </div>
+      <div class="ornament-line">
+        <svg viewBox="0 0 24 24" width="16" height="16" stroke="currentColor" stroke-width="1.8" fill="none">
+          <path d="M7 4v7a5 5 0 0 0 10 0V4M5 4h4M15 4h4" />
+        </svg>
+      </div>
+    </div>
+  </aside>
+
+  <!-- ПРАВАЯ ЧАСТЬ: ДЕРЕВЯННАЯ РАМА И МУДБОРД -->
+  <main class="board-stage">
+    <div class="wooden-frame">
+      <div class="corner-plate corner-tl"></div>
+      <div class="corner-plate corner-tr"></div>
+      <div class="corner-plate corner-bl"></div>
+      <div class="corner-plate corner-br"></div>
+
+      <div class="cork-canvas">
+        <div id="guestBanner" class="guest-banner">
+          <span>🎁 <strong>Режим гостя:</strong> нажимай на название вещи или кнопку «Купить», либо забронируй подарок.</span>
+          <button class="btn-paper-pill" onclick="exitGuestMode()">Мой виш-лист</button>
+        </div>
+
+        <div class="header-plaque-wrap">
+          <div class="header-plaque">
+            <span class="rivet r-tl"></span>
+            <span class="rivet r-tr"></span>
+            <span class="rivet r-bl"></span>
+            <span class="rivet r-br"></span>
+            <div class="plaque-caption">Текущая коллекция:</div>
+            <h2 class="plaque-title" id="currentCollectionTitle">Коллекция: «Вся коллекция»</h2>
+          </div>
+        </div>
+
+        <div class="moodboard-grid" id="moodboardGrid"></div>
+      </div>
+    </div>
+  </main>
+
+  <!-- МОДАЛЬНОЕ ОКНО ДОБАВЛЕНИЯ / РЕДАКТИРОВАНИЯ -->
+  <div class="modal-backdrop" id="wishModal">
+    <div class="modal">
+      <h2 id="modalHeading">Прикрепить новую хотелку</h2>
+      <form id="wishForm" onsubmit="saveWish(event)">
+        <input type="hidden" id="editItemId" />
+        <div class="form-group">
+          <label>Ссылка на товар (попробуем подтянуть фото и название)</label>
+          <div class="url-row">
+            <input type="url" id="itemUrl" class="form-control" placeholder="https://..." onchange="fetchMetaFromUrl()" />
+            <button type="button" class="btn-paper-pill" onclick="fetchMetaFromUrl()" id="fetchBtn" style="padding: 0 14px;">Найти</button>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label>Название предмета *</label>
+          <input type="text" id="itemTitle" class="form-control" placeholder="Например: Кожаный недоуздок с латунной фурнитурой" required />
+        </div>
+
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
+          <div class="form-group">
+            <label>Дощечка (Праздник)</label>
+            <select id="itemBoard" class="form-control"></select>
+          </div>
+          <div class="form-group">
+            <label>Цена</label>
+            <input type="text" id="itemPrice" class="form-control" placeholder="4 200 грн" />
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label>Заметка (размер, цвет, детали)</label>
+          <input type="text" id="itemNote" class="form-control" placeholder="Цвет: темный каштан, размер Cob" />
+        </div>
+
+        <div class="form-group">
+          <label>Степень желания (подковки)</label>
+          <div class="prio-row">
+            <button type="button" class="prio-btn" data-val="1" onclick="selectPrio(1)">1 подкова</button>
+            <button type="button" class="prio-btn selected" data-val="2" onclick="selectPrio(2)">2 подковы</button>
+            <button type="button" class="prio-btn" data-val="3" onclick="selectPrio(3)">3 подковы 🔥</button>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label>Фото (необязательно — из галереи, ссылка или Ctrl+V)</label>
+          <label class="btn-paper-pill gallery-pick">
+            <i data-lucide="image-plus" style="width:15px;height:15px;"></i>
+            Выбрать из галереи
+            <input type="file" id="itemImgFile" accept="image/*" onchange="pickImageFile(event)" style="display:none;" />
+          </label>
+          <input type="url" id="itemImgUrl" class="form-control" placeholder="Прямая ссылка на картинку" oninput="previewManualImg(this.value)" style="margin-bottom: 6px;" />
+          <div class="paste-zone" id="pasteZone" tabindex="0">
+            Вставь картинку из буфера через <strong>Ctrl + V</strong> (или оставь пустым)
+            <div id="imgPreviewBox"></div>
+          </div>
+        </div>
+
+        <div class="modal-actions">
+          <button type="button" class="btn-del-text" id="modalDeleteBtn" onclick="deleteFromModal()">
+            <i data-lucide="trash-2" style="width:14px;height:14px;"></i>
+            Удалить подарок
+          </button>
+          <button type="button" class="btn-paper-pill" onclick="closeModal()" style="padding: 9px 16px;">Отмена</button>
+          <button type="submit" id="saveWishBtn" class="side-btn side-btn-green" style="width: auto; padding: 9px 18px;">Прикрепить на доску</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ПОДТВЕРЖДЕНИЕ ДЕЙСТВИЯ -->
+  <div class="modal-backdrop" id="confirmModal">
+    <div class="modal" style="max-width: 420px;" role="alertdialog" aria-labelledby="confirmTitle" aria-describedby="confirmText">
+      <h2 id="confirmTitle"></h2>
+      <p id="confirmText" class="confirm-text"></p>
+      <div class="modal-actions">
+        <button type="button" class="btn-paper-pill" id="confirmCancel" style="padding: 9px 16px;">Отмена</button>
+        <button type="button" class="btn-danger" id="confirmOk"></button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ВХОД ХОЗЯЙКИ -->
+  <div class="modal-backdrop" id="loginModal">
+    <div class="modal" style="max-width: 420px;">
+      <h2>Вход хозяйки</h2>
+      <p class="confirm-text" style="margin-bottom: 16px;">Войди, чтобы добавлять, менять и удалять хотелки. Гостям вход не нужен.</p>
+      <form id="loginForm">
+        <div class="form-group">
+          <label for="loginEmail">Почта</label>
+          <input type="email" id="loginEmail" class="form-control" required autocomplete="email" />
+        </div>
+        <div class="form-group">
+          <label for="loginPassword">Пароль</label>
+          <input type="password" id="loginPassword" class="form-control" required minlength="6" autocomplete="current-password" />
+        </div>
+        <div class="modal-actions">
+          <button type="button" class="btn-paper-pill" onclick="closeLogin()" style="padding: 9px 16px;">Отмена</button>
+          <button type="button" class="btn-paper-pill" id="signupBtn" style="padding: 9px 16px;">Создать аккаунт</button>
+          <button type="submit" class="side-btn side-btn-green" style="width: auto; padding: 9px 18px;">Войти</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    const SUPABASE_URL = 'https://lewwrkviyookygxujihf.supabase.co';
+    const SUPABASE_KEY = 'sb_publishable_jRn3xXh9QJweZAyZ_dnrQQ_nW-s-qj9';
+    const IMAGE_BUCKET = 'wishlist-images';
+    const IMAGE_PUBLIC_PREFIX = `${SUPABASE_URL}/storage/v1/object/public/${IMAGE_BUCKET}/`;
+
+    const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+    const urlParams = new URLSearchParams(window.location.search);
+
+    let state = {
+      boards: [],
+      items: [],
+      activeBoard: urlParams.get('board') || 'all',
+      isGuest: true,
+      isOwner: false,
+      forceGuest: urlParams.get('guest') === '1',
+      loading: true,
+      loadError: false,
+      selectedPrio: 2,
+      tempImage: ''
+    };
+
+    async function init() {
+      setupPasteListener();
+      setupForms();
+      applyMode();
+      renderBoards();
+      renderMoodboard();
+
+      const { data } = await sb.auth.getSession();
+      await resolveRole(data.session);
+      await loadData();
+
+      sb.auth.onAuthStateChange((event, session) => {
+        if (event === 'SIGNED_IN' || event === 'SIGNED_OUT') {
+          setTimeout(async () => {
+            await resolveRole(session);
+            renderBoards();
+            renderMoodboard();
+          }, 0);
+        }
+      });
+
+      document.addEventListener('visibilitychange', () => {
+        if (!document.hidden) loadData(true);
+      });
+    }
+
+    /* ---------- Роли: хозяйка или гость ---------- */
+
+    async function resolveRole(session) {
+      let owner = false;
+      if (session) {
+        const { data, error } = await sb.rpc('is_wishlist_owner');
+        owner = !error && data === true;
+      }
+      state.isOwner = owner;
+      state.isGuest = !owner || state.forceGuest;
+      applyMode();
+    }
+
+    function applyMode() {
+      const guest = state.isGuest;
+      document.getElementById('guestBanner').classList.toggle('active', guest);
+      document.getElementById('ownerActions').style.display = guest ? 'none' : '';
+      document.getElementById('addBoardBtn').style.display = guest ? 'none' : '';
+      document.getElementById('backupBox').style.display = (state.isOwner && state.forceGuest) ? 'none' : '';
+      document.querySelectorAll('.owner-only').forEach(el => { el.style.display = state.isOwner ? '' : 'none'; });
+      document.querySelectorAll('.visitor-only').forEach(el => { el.style.display = state.isOwner ? 'none' : ''; });
+    }
+
+    /* ---------- Загрузка данных ---------- */
+
+    async function loadData(silent = false) {
+      const [boardsRes, itemsRes] = await Promise.all([
+        sb.from('wishlist_boards').select('*')
+          .order('system', { ascending: false })
+          .order('position', { ascending: true })
+          .order('created_at', { ascending: true }),
+        sb.from('wishlist_items').select('*').order('created_at', { ascending: false })
+      ]);
+
+      state.loading = false;
+      if (boardsRes.error || itemsRes.error) {
+        state.loadError = state.items.length === 0;
+        renderMoodboard();
+        if (!silent) showToast('Не удалось загрузить доску. Проверь интернет');
+        return;
+      }
+
+      state.loadError = false;
+      state.boards = boardsRes.data;
+      state.items = itemsRes.data;
+      if (!state.boards.some(b => b.id === state.activeBoard)) state.activeBoard = 'all';
+      renderBoards();
+      renderMoodboard();
+    }
+
+    /* ---------- Дощечки ---------- */
+
+    function renderBoards() {
+      const list = document.getElementById('boardsList');
+      list.innerHTML = '';
+
+      state.boards.forEach(board => {
+        const div = document.createElement('div');
+        div.className = `board-item ${state.activeBoard === board.id ? 'active' : ''}`;
+        div.onclick = () => {
+          state.activeBoard = board.id;
+          renderBoards();
+          renderMoodboard();
+        };
+
+        const iconName = board.id === 'all' ? 'pin' : (board.id === 'bday' ? 'gift' : 'bookmark');
+        div.innerHTML = `
+          <div class="board-item-left">
+            <i data-lucide="${iconName}" style="width:15px;height:15px;color:var(--brass);"></i>
+            <span>${escapeHtml(board.name)}</span>
+          </div>
+        `;
+
+        if (!board.system && !state.isGuest) {
+          const del = document.createElement('span');
+          del.className = 'board-del-btn';
+          del.innerHTML = '×';
+          del.title = 'Удалить дощечку';
+          del.onclick = (e) => {
+            e.stopPropagation();
+            deleteBoard(board.id);
+          };
+          div.appendChild(del);
+        }
+
+        list.appendChild(div);
+      });
+
+      const activeObj = state.boards.find(b => b.id === state.activeBoard);
+      document.getElementById('currentCollectionTitle').textContent =
+        `Коллекция: «${activeObj ? activeObj.name : 'Вся коллекция'}»`;
+      lucide.createIcons();
+    }
+
+    async function createNewBoard() {
+      const name = prompt('Название новой коллекции (например: 8 марта или Для конюшни):');
+      if (!name || !name.trim()) return;
+      const id = 'board_' + Date.now();
+      const position = state.boards.reduce((max, b) => Math.max(max, b.position || 0), 0) + 1;
+      const { error } = await sb.from('wishlist_boards')
+        .insert({ id, name: name.trim().slice(0, 80), system: false, position });
+      if (error) return showToast('Не получилось сохранить коллекцию');
+      state.activeBoard = id;
+      await loadData(true);
+      showToast('Новая коллекция добавлена ✨');
+    }
+
+    async function deleteBoard(id) {
+      const board = state.boards.find(b => b.id === id);
+      const ok = await askConfirm({
+        title: 'Удалить дощечку?',
+        text: `Коллекция «${board ? board.name : ''}» исчезнет, а вещи из неё останутся во «Всей коллекции».`,
+        okLabel: 'Удалить',
+        danger: true
+      });
+      if (!ok) return;
+      const { error } = await sb.from('wishlist_boards').delete().eq('id', id);
+      if (error) return showToast('Не получилось удалить коллекцию');
+      if (state.activeBoard === id) state.activeBoard = 'all';
+      await loadData(true);
+      showToast('Дощечка удалена');
+    }
+
+    /* ---------- Карточки ---------- */
+
+    function renderHorseshoesSvg(count) {
+      let html = '';
+      for (let i = 0; i < (count || 1); i++) {
+        html += `<svg class="horseshoe-icon" viewBox="0 0 24 24" stroke-width="2" stroke-linecap="round"><path d="M7 4v7a5 5 0 0 0 10 0V4M5 4h4M15 4h4"/></svg>`;
+      }
+      return html;
+    }
+
+    function renderMoodboard() {
+      const grid = document.getElementById('moodboardGrid');
+
+      if (state.loading || state.loadError) {
+        grid.innerHTML = `
+          <div class="empty-board">
+            <p>${state.loading ? 'Достаю хотелки с полочки…' : 'Доска сейчас недоступна. Обнови страницу чуть позже.'}</p>
+          </div>
+        `;
+        return;
+      }
+
+      const filtered = state.activeBoard === 'all'
+        ? state.items
+        : state.items.filter(i => i.board === state.activeBoard);
+
+      if (filtered.length === 0) {
+        grid.innerHTML = `
+          <div class="empty-board">
+            <p>На этой доске пока пусто. Самое время прикрепить сюда первую хотелку!</p>
+            ${!state.isGuest ? '<button class="side-btn side-btn-green" style="width:auto;margin:0 auto;" onclick="openModal()">+ Записать хотелку</button>' : ''}
+          </div>
+        `;
+        return;
+      }
+
+      grid.innerHTML = filtered.map(item => {
+        const link = safeUrl(item.url);
+        const titleHtml = link
+          ? `<a href="${escapeHtml(link)}" target="_blank" rel="noopener">${escapeHtml(item.title)}</a>`
+          : escapeHtml(item.title);
+
+        const mediaBlock = item.image
+          ? `<div class="pin-media">
+               <img src="${escapeHtml(item.image)}" alt="${escapeHtml(item.title)}" loading="lazy" onerror="this.parentElement.style.display='none'">
+               ${!state.isGuest ? `<button class="btn-change-photo" onclick="openModal('${item.id}')">📷 Заменить фото</button>` : ''}
+             </div>`
+          : `<div class="no-photo-badge">🐎 Желание из коллекции</div>`;
+
+        return `
+          <article class="pin-card">
+            <div class="pushpin"></div>
+            ${item.booked ? '<div class="corner-ribbon">Забронировано</div>' : ''}
+            ${mediaBlock}
+            <h3 class="pin-title">${titleHtml}</h3>
+            ${item.price ? `<div class="pin-price">${escapeHtml(item.price)}</div>` : ''}
+            ${item.note ? `<div class="pin-note">${escapeHtml(item.note)}</div>` : ''}
+            <div class="horseshoe-row" title="Степень желания">${renderHorseshoesSvg(item.priority)}</div>
+
+            <div class="pin-footer">
+              ${link ? `<a href="${escapeHtml(link)}" target="_blank" rel="noopener" class="btn-buy-brass">Купить ↗</a>` : '<span></span>'}
+
+              ${state.isGuest ? `
+                <button class="btn-guest-take" onclick="toggleBook('${item.id}')" ${item.booked ? 'disabled' : ''}>
+                  ${item.booked ? 'Уже занято ✓' : 'Беру на себя 🎁'}
+                </button>
+              ` : `
+                <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+                  <button class="btn-paper-pill" onclick="toggleBook('${item.id}')">
+                    Статус: ${item.booked ? 'Забронировано' : 'Свободно'} ✎
+                  </button>
+                  <button class="btn-paper-pill" onclick="openModal('${item.id}')">Изменить ✎</button>
+                  <button class="btn-del-tiny" onclick="deleteItem('${item.id}')" title="Удалить подарок" aria-label="Удалить подарок">
+                    <i data-lucide="trash-2" style="width:15px;height:15px;"></i>
+                  </button>
+                </div>
+              `}
+            </div>
+          </article>
+        `;
+      }).join('');
+
+      lucide.createIcons();
+    }
+
+    function openModal(editId = '') {
+      const select = document.getElementById('itemBoard');
+      select.innerHTML = state.boards
+        .filter(b => b.id !== 'all')
+        .map(b => `<option value="${escapeHtml(b.id)}">${escapeHtml(b.name)}</option>`)
+        .join('');
+
+      document.getElementById('wishForm').reset();
+      document.getElementById('editItemId').value = editId;
+      state.tempImage = '';
+      document.getElementById('imgPreviewBox').innerHTML = '';
+      document.getElementById('modalDeleteBtn').style.display = editId ? '' : 'none';
+
+      if (editId) {
+        const item = state.items.find(i => i.id === editId);
+        if (item) {
+          document.getElementById('modalHeading').textContent = 'Редактировать карточку';
+          const firstBoard = state.boards.find(b => b.id !== 'all');
+          document.getElementById('itemBoard').value = item.board === 'all' ? (firstBoard ? firstBoard.id : '') : item.board;
+          document.getElementById('itemTitle').value = item.title;
+          document.getElementById('itemPrice').value = item.price || '';
+          document.getElementById('itemNote').value = item.note || '';
+          document.getElementById('itemUrl').value = item.url || '';
+          document.getElementById('itemImgUrl').value = item.image || '';
+          state.tempImage = item.image || '';
+          if (state.tempImage) previewManualImg(state.tempImage);
+          selectPrio(item.priority || 2);
+        }
+      } else {
+        document.getElementById('modalHeading').textContent = 'Прикрепить новую хотелку';
+        if (state.activeBoard !== 'all') select.value = state.activeBoard;
+        selectPrio(2);
+      }
+
+      document.getElementById('wishModal').classList.add('open');
+    }
+
+    function closeModal() {
+      document.getElementById('wishModal').classList.remove('open');
+    }
+
+    function selectPrio(val) {
+      state.selectedPrio = val;
+      document.querySelectorAll('.prio-btn').forEach(btn => {
+        btn.classList.toggle('selected', Number(btn.dataset.val) === val);
+      });
+    }
+
+    async function fetchMetaFromUrl() {
+      const urlInput = document.getElementById('itemUrl').value.trim();
+      if (!urlInput) return;
+      const btn = document.getElementById('fetchBtn');
+      btn.textContent = 'Ищу...';
+      btn.disabled = true;
+
+      try {
+        const res = await fetch(`https://api.microlink.io/?url=${encodeURIComponent(urlInput)}`);
+        const json = await res.json();
+        if (json.status === 'success' && json.data) {
+          const titleField = document.getElementById('itemTitle');
+          if (!titleField.value && json.data.title) titleField.value = json.data.title;
+          if (json.data.image && json.data.image.url) {
+            state.tempImage = json.data.image.url;
+            document.getElementById('itemImgUrl').value = json.data.image.url;
+            previewManualImg(json.data.image.url);
+            showToast('Фото и название подтянулись! ✨');
+          } else {
+            showToast('Название нашли! Фото можно не добавлять');
+          }
+        }
+      } catch (e) {
+        showToast('Впиши название вручную');
+      } finally {
+        btn.textContent = 'Найти';
+        btn.disabled = false;
+      }
+    }
+
+    function previewManualImg(url) {
+      state.tempImage = url.trim();
+      document.getElementById('imgPreviewBox').innerHTML = state.tempImage
+        ? `<img src="${escapeHtml(state.tempImage)}" alt="Превью">`
+        : '';
+    }
+
+    function pickImageFile(e) {
+      const input = e.target;
+      const file = input.files && input.files[0];
+      input.value = '';
+      if (!file) return;
+      if (!file.type.startsWith('image/') && !/\.(heic|heif)$/i.test(file.name)) {
+        return showToast('Это не картинка — выбери фото');
+      }
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        state.tempImage = ev.target.result;
+        document.getElementById('itemImgUrl').value = '';
+        document.getElementById('imgPreviewBox').innerHTML = `<img src="${state.tempImage}" alt="Превью">`;
+        showToast('Фото из галереи прикреплено 📸');
+      };
+      reader.onerror = () => showToast('Не получилось открыть фото');
+      reader.readAsDataURL(file);
+    }
+
+    function setupPasteListener() {
+      document.addEventListener('paste', (e) => {
+        if (!document.getElementById('wishModal').classList.contains('open')) return;
+        for (let item of (e.clipboardData?.items || [])) {
+          if (item.type.startsWith('image/')) {
+            const reader = new FileReader();
+            reader.onload = (ev) => {
+              state.tempImage = ev.target.result;
+              document.getElementById('itemImgUrl').value = '';
+              document.getElementById('imgPreviewBox').innerHTML = `<img src="${state.tempImage}" alt="Превью">`;
+              showToast('Картинка прикреплена 📸');
+            };
+            reader.readAsDataURL(item.getAsFile());
+          }
+        }
+      });
+    }
+
+    async function saveWish(e) {
+      e.preventDefault();
+      const submitBtn = document.getElementById('saveWishBtn');
+      submitBtn.disabled = true;
+
+      try {
+        const editId = document.getElementById('editItemId').value;
+        const existing = editId ? state.items.find(i => i.id === editId) : null;
+        const rawImage = state.tempImage || document.getElementById('itemImgUrl').value.trim();
+        const image = await ensureStoredImage(rawImage);
+
+        const itemData = {
+          id: editId || ('item_' + Date.now()),
+          title: document.getElementById('itemTitle').value.trim().slice(0, 300),
+          board: document.getElementById('itemBoard').value || 'all',
+          price: document.getElementById('itemPrice').value.trim().slice(0, 60),
+          note: document.getElementById('itemNote').value.trim().slice(0, 500),
+          url: document.getElementById('itemUrl').value.trim(),
+          image,
+          priority: state.selectedPrio
+        };
+
+        const { error } = editId
+          ? await sb.from('wishlist_items').update(itemData).eq('id', editId)
+          : await sb.from('wishlist_items').insert({ ...itemData, booked: false });
+
+        if (error) {
+          showToast('Не получилось сохранить карточку');
+          return;
+        }
+
+        if (existing && existing.image && existing.image !== image) removeStoredImage(existing.image);
+        showToast(editId ? 'Карточка обновлена ✨' : 'Прикреплено на доску ✨');
+        closeModal();
+        await loadData(true);
+      } catch (err) {
+        showToast('Фото не загрузилось. Попробуй другую картинку');
+      } finally {
+        submitBtn.disabled = false;
+      }
+    }
+
+    async function toggleBook(id) {
+      const item = state.items.find(i => i.id === id);
+      if (!item) return;
+      const next = !item.booked;
+
+      if (state.isGuest) {
+        if (item.booked) return;
+        const ok = await askConfirm({
+          title: 'Беру на себя?',
+          text: `«${item.title}» отметится как забронированный, и другие гости увидят, что этот подарок уже занят.`,
+          okLabel: 'Да, бронирую 🎁',
+          danger: false
+        });
+        if (!ok) return;
+      }
+
+      const { data, error } = await sb.rpc('set_wishlist_booking', { p_item: id, p_booked: next });
+      if (error || data === 'not_found') {
+        showToast('Не получилось обновить статус');
+        await loadData(true);
+        return;
+      }
+      if (data === 'already_booked') {
+        showToast('Кто-то уже успел забронировать этот подарок');
+      } else {
+        showToast(state.isGuest ? 'Подарок забронирован за тобой 🎁' : 'Статус обновлен 🎁');
+      }
+      await loadData(true);
+    }
+
+    async function deleteItem(id) {
+      const item = state.items.find(i => i.id === id);
+      if (!item) return;
+      const ok = await askConfirm({
+        title: 'Удалить подарок?',
+        text: `«${item.title}» исчезнет с доски насовсем, и гости его тоже больше не увидят.`,
+        okLabel: 'Удалить',
+        danger: true
+      });
+      if (!ok) return;
+
+      const { error } = await sb.from('wishlist_items').delete().eq('id', id);
+      if (error) return showToast('Не получилось удалить подарок');
+
+      removeStoredImage(item.image);
+      state.items = state.items.filter(i => i.id !== id);
+      closeModal();
+      renderMoodboard();
+      showToast('Подарок удален с доски 🗑');
+    }
+
+    function deleteFromModal() {
+      const id = document.getElementById('editItemId').value;
+      if (id) deleteItem(id);
+    }
+
+    /* ---------- Фото в хранилище Supabase ---------- */
+
+    async function ensureStoredImage(image) {
+      if (!image || !image.startsWith('data:')) return image || '';
+      const blob = await shrinkImage(image);
+      const path = `items/${Date.now()}_${Math.random().toString(36).slice(2, 8)}.jpg`;
+      const { error } = await sb.storage.from(IMAGE_BUCKET)
+        .upload(path, blob, { contentType: 'image/jpeg', upsert: false });
+      if (error) throw error;
+      return sb.storage.from(IMAGE_BUCKET).getPublicUrl(path).data.publicUrl;
+    }
+
+    function shrinkImage(dataUrl) {
+      return new Promise((resolve, reject) => {
+        const img = new Image();
+        img.onload = () => {
+          const scale = Math.min(1, 1400 / Math.max(img.width, img.height));
+          const canvas = document.createElement('canvas');
+          canvas.width = Math.round(img.width * scale);
+          canvas.height = Math.round(img.height * scale);
+          const ctx = canvas.getContext('2d');
+          ctx.fillStyle = '#FFFDF9';
+          ctx.fillRect(0, 0, canvas.width, canvas.height);
+          ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+          canvas.toBlob(b => b ? resolve(b) : reject(new Error('encode')), 'image/jpeg', 0.86);
+        };
+        img.onerror = () => reject(new Error('decode'));
+        img.src = dataUrl;
+      });
+    }
+
+    function removeStoredImage(url) {
+      if (!url || !url.startsWith(IMAGE_PUBLIC_PREFIX)) return;
+      const path = decodeURIComponent(url.slice(IMAGE_PUBLIC_PREFIX.length));
+      sb.storage.from(IMAGE_BUCKET).remove([path]);
+    }
+
+    /* ---------- Поделиться и копирование ---------- */
+
+    function copyTextList() {
+      const itemsToCopy = state.activeBoard === 'all'
+        ? state.items
+        : state.items.filter(i => i.board === state.activeBoard);
+      if (itemsToCopy.length === 0) return showToast('На этой доске пока пусто');
+      const boardObj = state.boards.find(b => b.id === state.activeBoard);
+      let text = `🐎 Мой виш-лист (${boardObj ? boardObj.name : 'Коллекция'}):
+
+`;
+      itemsToCopy.forEach((item, idx) => {
+        text += `${idx + 1}. ${item.title}`;
+        if (item.price) text += ` (${item.price})`;
+        if (item.note) text += ` — ${item.note}`;
+        if (item.url) text += `
+👉 Купить тут: ${item.url}`;
+        text += `
+
+`;
+      });
+      navigator.clipboard?.writeText(text.trim())
+        .then(() => showToast('Список скопирован для мессенджера! 📋'))
+        .catch(() => prompt('Скопируй список:', text));
+    }
+
+    function shareBoard() {
+      const shareUrl = new URL(window.location.origin + window.location.pathname);
+      shareUrl.searchParams.set('guest', '1');
+      if (state.activeBoard !== 'all') shareUrl.searchParams.set('board', state.activeBoard);
+      const link = shareUrl.toString();
+      navigator.clipboard?.writeText(link)
+        .then(() => showToast('Ссылка для друзей скопирована! 💌'))
+        .catch(() => prompt('Скопируй ссылку:', link));
+    }
+
+    /* ---------- Резервная копия ---------- */
+
+    function exportBackup() {
+      const blob = new Blob([JSON.stringify({ boards: state.boards, items: state.items }, null, 2)], { type: 'application/json' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'my-wishlist-moodboard.json';
+      a.click();
+      showToast('Копия сохранена 💾');
+    }
+
+    function importBackup(e) {
+      const input = e.target;
+      const file = input.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = async (ev) => {
+        input.value = '';
+        let data;
+        try {
+          data = JSON.parse(ev.target.result);
+        } catch (err) {
+          return showToast('Не удалось прочитать файл');
+        }
+        if (!Array.isArray(data.boards) || !Array.isArray(data.items)) {
+          return showToast('В файле нет виш-листа');
+        }
+
+        const ok = await askConfirm({
+          title: 'Загрузить копию?',
+          text: 'Текущие дощечки и хотелки заменятся содержимым файла.',
+          okLabel: 'Заменить',
+          danger: true
+        });
+        if (!ok) return;
+
+        try {
+          const items = [];
+          for (const it of data.items) {
+            if (!it || !it.title) continue;
+            const id = /^[A-Za-z0-9_-]{1,64}$/.test(it.id || '') ? it.id : 'item_' + Date.now() + '_' + items.length;
+            items.push({ ...it, id, image: await ensureStoredImage(it.image || '') });
+          }
+          const boards = data.boards.filter(b => b && /^[A-Za-z0-9_-]{1,64}$/.test(b.id || '') && b.name);
+          const { error } = await sb.rpc('import_wishlist', { p_boards: boards, p_items: items });
+          if (error) return showToast('Не получилось восстановить мудборд');
+          state.activeBoard = 'all';
+          await loadData(true);
+          showToast('Мудборд восстановлен! ✨');
+        } catch (err) {
+          showToast('Не получилось загрузить фото из копии');
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    /* ---------- Вход хозяйки ---------- */
+
+    function exitGuestMode() {
+      if (state.isOwner) {
+        const url = new URL(window.location.href);
+        url.searchParams.delete('guest');
+        window.history.replaceState(null, '', url);
+        state.forceGuest = false;
+        state.isGuest = false;
+        applyMode();
+        renderBoards();
+        renderMoodboard();
+      } else {
+        openLogin();
+      }
+    }
+
+    function openLogin() {
+      document.getElementById('loginForm').reset();
+      document.getElementById('loginModal').classList.add('open');
+    }
+
+    function closeLogin() {
+      document.getElementById('loginModal').classList.remove('open');
+    }
+
+    async function finishOwnerLogin() {
+      const { data, error } = await sb.rpc('claim_wishlist');
+      if (error || data !== true) {
+        await sb.auth.signOut();
+        showToast('Этот виш-лист привязан к другому аккаунту');
+        return;
+      }
+      closeLogin();
+      await resolveRole((await sb.auth.getSession()).data.session);
+      renderBoards();
+      renderMoodboard();
+      showToast('С возвращением! Доска твоя ✨');
+    }
+
+    async function signIn(e) {
+      e.preventDefault();
+      const email = document.getElementById('loginEmail').value.trim();
+      const password = document.getElementById('loginPassword').value;
+      const { error } = await sb.auth.signInWithPassword({ email, password });
+      if (error) return showToast('Неверная почта или пароль');
+      await finishOwnerLogin();
+    }
+
+    async function signUp() {
+      const form = document.getElementById('loginForm');
+      if (!form.reportValidity()) return;
+      const email = document.getElementById('loginEmail').value.trim();
+      const password = document.getElementById('loginPassword').value;
+      const { data, error } = await sb.auth.signUp({
+        email,
+        password,
+        options: { emailRedirectTo: window.location.origin + window.location.pathname }
+      });
+      if (error) return showToast('Не получилось создать аккаунт');
+      if (!data.session) {
+        const retry = await sb.auth.signInWithPassword({ email, password });
+        if (retry.error) {
+          closeLogin();
+          showToast('Подтверди почту по ссылке из письма, потом войди 💌');
+          return;
+        }
+      }
+      await finishOwnerLogin();
+    }
+
+    async function signOut() {
+      await sb.auth.signOut();
+      await resolveRole(null);
+      renderBoards();
+      renderMoodboard();
+      showToast('Ты вышла. Сейчас доска в режиме гостя');
+    }
+
+    function setupForms() {
+      document.getElementById('loginForm').addEventListener('submit', signIn);
+      document.getElementById('signupBtn').addEventListener('click', signUp);
+    }
+
+    /* ---------- Окно подтверждения ---------- */
+
+    function askConfirm({ title, text, okLabel, danger }) {
+      return new Promise(resolve => {
+        const modal = document.getElementById('confirmModal');
+        const okBtn = document.getElementById('confirmOk');
+        const cancelBtn = document.getElementById('confirmCancel');
+        document.getElementById('confirmTitle').textContent = title;
+        document.getElementById('confirmText').textContent = text;
+        okBtn.textContent = okLabel;
+        okBtn.className = danger ? 'btn-danger' : 'side-btn side-btn-green confirm-ok-green';
+
+        const finish = (result) => {
+          modal.classList.remove('open');
+          okBtn.onclick = null;
+          cancelBtn.onclick = null;
+          modal.onclick = null;
+          resolve(result);
+        };
+        okBtn.onclick = () => finish(true);
+        cancelBtn.onclick = () => finish(false);
+        modal.onclick = (ev) => { if (ev.target === modal) finish(false); };
+        modal.classList.add('open');
+        okBtn.focus();
+      });
+    }
+
+    /* ---------- Мелочи ---------- */
+
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.classList.add('show');
+      clearTimeout(showToast.timer);
+      showToast.timer = setTimeout(() => t.classList.remove('show'), 3200);
+    }
+
+    function safeUrl(url) {
+      if (!url) return '';
+      try {
+        const parsed = new URL(url);
+        return parsed.protocol === 'http:' || parsed.protocol === 'https:' ? parsed.href : '';
+      } catch (e) {
+        return '';
+      }
+    }
+
+    function escapeHtml(str) {
+      return str ? String(str).replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m])) : '';
+    }
+
+    init();
+  </script>
+</body>
+</html>
